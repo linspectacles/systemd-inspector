@@ -9,16 +9,16 @@ Current release: **1.0.0**
 Repository: <https://github.com/linspectacles/systemd-inspector>
 
 <p align="center">
-  <a href="https://github.com/brunonlinespace/brunonlinespace/blob/main/linspectacles/systemd-inspector.png">
+  <a href="https://github.com/linspectacles/linspectacles/blob/main/screenshots/applets/systemd-inspector.png">
     <img
-      src="https://raw.githubusercontent.com/brunonlinespace/brunonlinespace/main/linspectacles/systemd-inspector.png"
+      src="https://raw.githubusercontent.com/linspectacles/linspectacles/main/screenshots/applets/systemd-inspector.png"
       alt="Systemd Inspector screenshot"
       width="900"
     >
   </a>
 </p>
 
-## What Systemd Inspector is
+## Overview
 
 Systemd Inspector answers a focused question: **what does systemd report about its units, unit files, manager state, dependencies and runtime resource context?**
 
@@ -46,13 +46,13 @@ The applet reports information available from its documented Linux sources. Data
 - `systemd-analyze unit-paths` and optional `systemd-analyze security`.
 - `/sys/fs/cgroup/<reported-control-group>/` for selected unit cgroup runtime state.
 
-The applet uses those sources according to the acquisition paths implemented in this release. Optional tools or privileged helpers only affect the views/actions that explicitly use them; they are not treated as silent substitutes for unrelated sources.
+Optional `systemd-analyze security` and other selected-unit queries provide their own evidence; they are not substitutes for unrelated inventory sources.
 
 ## Interface
 
 Systemd Inspector follows the LinSpectacles inventory + **Metadata Details** pattern where applicable: an acquired inventory remains separate from the details for the selected record, and search/filter controls operate on the data the applet has actually collected.
 
-The applet's **Options** surface provides the presentation/source/about controls implemented by this release, together with export controls where present in the source. Applet-specific actions remain explicit rather than being folded into background collection.
+**Options** provides **Configuration**, **Manager**, **Sources**, **Export**, and **About**.
 
 ## Read-only and scope boundaries
 
@@ -63,7 +63,7 @@ Systemd Inspector does not start, stop, restart, enable, disable, mask or edit u
 | Command | Shortcut |
 | --- | --- |
 | Show / hide Metadata Details | `F3` |
-| Failed units only | `Ctrl+F` |
+| Toggle Failed Units only (Runtime Units mode) | `Ctrl+F` |
 | Toggle Runtime Units / Unit Files | `Ctrl+Shift+I` |
 | Unit Details | `F4` |
 | Refresh active inventory | `Shift+F5` |
@@ -80,16 +80,14 @@ The supplied source is directly runnable on Linux. The Python-side requirements 
 
 Create a local virtual environment if you do not already have the required Python packages in the environment you want to use:
 
+The standalone launcher imports the `linspectacles_systemd_inspector` package. If your extracted source folder has a different name (for example, `systemd-inspector-main` after downloading from GitHub), rename it to `linspectacles_systemd_inspector` first. Run the following commands from its parent directory:
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install PyQt6
 python3 linspectacles_systemd_inspector/standalone.py
 ```
-
-Linux commands, procfs/sysfs interfaces, system services, or optional helpers mentioned in **Data sources and acquisition** are applet-specific runtime inputs. Data that is unavailable, restricted, or not reported by those sources remains explicitly unavailable rather than being inferred.
-
-No RPM installation instructions are included in this README.
 
 ## LinSpectacles Hub
 
@@ -109,13 +107,13 @@ The applet source is contained in:
 linspectacles_systemd_inspector/
 ├── __init__.py
 ├── applet.json
-├── standalone.py
-├── README.md
 ├── LICENSE
+├── README.md
+├── standalone.py
 └── systemd_inspector/
     ├── __init__.py
-    ├── applet.py
     ├── _support.py
+    ├── applet.py
     └── icon.png
 ```
 
@@ -123,11 +121,9 @@ linspectacles_systemd_inspector/
 
 ## Configuration
 
-Presentation and inspection preferences are persisted only through the settings mechanisms already implemented by the applet. Persisted UI state does not grant the applet permission to modify the inspected Linux subsystem.
+Systemd Inspector saves the selected manager scope, Failed Units filter, Unit Files inventory preference, Unit Files hidden columns, and Metadata Details visibility and layout.
 
-## Scope
-
-Systemd Inspector is intentionally specialist. Related Linux information that belongs to another LinSpectacles subsystem remains outside this applet rather than being inferred or duplicated here.
+Persisted UI state does not grant the applet permission to modify the inspected Linux subsystem.
 
 ## License
 
@@ -137,6 +133,7 @@ GNU General Public License v3.0 or later. See [`LICENSE`](LICENSE).
 
 - LinSpectacles organisation: <https://github.com/linspectacles/>
 - LinSpectacles Hub: <https://github.com/linspectacles/linspectacles-hub>
+- LinSpectacles Fedora COPR: <https://copr.fedorainfracloud.org/coprs/brunonlinespace/linspectacles/>
 - Repository: <https://github.com/linspectacles/systemd-inspector>
 - Issues: <https://github.com/linspectacles/systemd-inspector/issues>
 
