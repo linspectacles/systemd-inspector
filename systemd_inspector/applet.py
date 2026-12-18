@@ -13,7 +13,7 @@ APPLET_ORGANIZATION_ID = "linspectacles"
 APPLET_ORGANIZATION_URL = "https://github.com/linspectacles/"
 APPLET_REPOSITORY = "https://github.com/linspectacles/systemd-inspector"
 
-APPLET_VERSION = "1.0.0"
+APPLET_VERSION = "1.0.1"
 
 import os
 import re
@@ -1118,10 +1118,10 @@ def _sources_text():
     return """Systemd Inspector is read-only. Its displayed facts come from systemd commands and explicitly listed system interfaces.
 
 Unit inventory — all unit types
-  systemctl [--system|--user] list-units --all --no-legend --no-pager
+  systemctl [--system|--user] list-units --all --no-legend --no-pager --plain
 
 Unit inventory — selected unit type
-  systemctl [--system|--user] list-units --type=<unit-type> --all --no-legend --no-pager
+  systemctl [--system|--user] list-units --type=<unit-type> --all --no-legend --no-pager --plain
 
 Unit-file inventory — all unit types
   systemctl [--system|--user] list-unit-files --all --no-legend --no-pager
@@ -1195,13 +1195,20 @@ Optional security/sandbox analysis
 
 def _configured_inventory_command(owner):
     """Return the exact native command for the currently selected main inventory."""
-    command_name = "list-unit-files" if bool(getattr(owner, "unit_files_enabled", False)) else "list-units"
+    unit_files_enabled = bool(getattr(owner, "unit_files_enabled", False))
+    command_name = "list-unit-files" if unit_files_enabled else "list-units"
     command = _systemctl_command(getattr(owner, "manager_scope", "system"), command_name)
+
     unit_type_combo = getattr(owner, "unit_type_combo", None)
     unit_type = str(unit_type_combo.currentData() or "") if unit_type_combo is not None else ""
     if unit_type:
         command.append(f"--type={unit_type}")
+
     command.extend(["--all", "--no-legend", "--no-pager"])
+
+    if not unit_files_enabled:
+        command.append("--plain")
+
     return command
 
 
@@ -2318,7 +2325,7 @@ class SystemdTab(BaseInspectorTab):
         command = _systemctl_command(self.manager_scope, "list-units")
         if unit_type:
             command.append(f"--type={unit_type}")
-        command.extend(["--all", "--no-legend", "--no-pager"])
+        command.extend(["--all", "--no-legend", "--no-pager", "--plain"])
         try:
             result = subprocess.run(
                 command,

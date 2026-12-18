@@ -4,7 +4,7 @@
 
 Systemd Inspector is a read-only systemd inspector for runtime units and installed unit files across the system and current-user managers, with detailed properties, relationships, provenance and selected runtime context.
 
-Current release: **1.0.0**
+Current release: **1.0.1**
 
 Repository: <https://github.com/linspectacles/systemd-inspector>
 
